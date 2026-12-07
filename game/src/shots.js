@@ -1,66 +1,55 @@
-// The screenshot scenes behind ?shot=cover|puzzle|win|cliff. Each one sets the real game
-// state — the same flags, inventory and dialogue a player would reach by playing — and the
-// renderer then paints exactly what a player would see at that moment. Nothing is faked:
-// every frame is the game's own code, at a state the rules can really reach.
+// shots.js — the poses for the maker's screenshots, and nothing else.
+// ?shot=cover|cellar|lamp|cliff arranges the night at a true moment of the
+// story (real state, real dialogue, real inventory) for the camera; the
+// game a player gets never passes through here.
 
-import { hotspotsForScene } from './world.js';
-import { openDialogue } from './dialogue.js';
+import { giveItem } from './state.js';
+import { HARBOUR_LINES } from './story.js';
 
-/** Open a line and type it out in full: a screenshot must show the whole line. */
-function openFullDialogue(state, speaker, line) {
-  openDialogue(state, speaker, line);
-  state.dialogue.shown = line.length;
-  state.dialogue.done = true;
-}
-
-/** Set `state` to the named scene and return the screen to draw over it. */
-export function stageShot(name, state) {
-  const flags = state.flags;
-  if (name === 'puzzle') {
-    flags.chestUnlocked = true;
-    state.inventory.push({ id: 'oilCan', name: 'Oil Can' });
-    state.inventory.push({ id: 'prism', name: 'Lens-Prism' });
-    flags.lampOiled = true;
-    state.inventory = state.inventory.filter((item) => item.id !== 'oilCan');
-    state.mira.x = 640;
-    state.mira.targetX = 640;
-    state.mira.facing = 1;
-    state.selectedItem = 'tinderbox';
-    openFullDialogue(state, 'Old Tam', 'Oiled, is she? Then strike the tinderbox and stand back. First light after a long dark always makes an old man blink.');
-    return 'play';
+export function applyShot(state, helpers) {
+  const shot = new URLSearchParams(window.location.search).get('shot');
+  if (!shot) return false;
+  state.screen = 'game';
+  state.startedAt = Date.now();
+  switch (shot) {
+    case 'cover':
+      // posed mid-evening, no dialogue open: both figures stand clear of
+      // the dialogue box, the hotspots glint, and the strip shows the two
+      // objects she is carrying — the checklist in a single frame
+      state.scene = 'cottage';
+      state.tam.met = true;
+      state.tam.greeted = true;
+      state.tam.whistle = true;
+      giveItem(state, 'whistle');
+      giveItem(state, 'kettle');
+      helpers.place(700, 702);
+      return true;
+    case 'cellar':
+      state.scene = 'cellar';
+      state.cellarSeen = true;
+      state.cellarUnlocked = true;
+      giveItem(state, 'hook');
+      giveItem(state, 'smallkey');
+      helpers.place(560, 712);
+      return true;
+    case 'lamp':
+      state.scene = 'lamp';
+      state.lampSeen = true;
+      state.lampStage = 3;
+      state.gusts = 24;
+      giveItem(state, 'tinderbox');
+      giveItem(state, 'crank');
+      helpers.place(430, 702);
+      return true;
+    case 'cliff':
+      state.scene = 'harbour';
+      state.gusts = 18;
+      giveItem(state, 'whistle');
+      giveItem(state, 'oilcask');
+      helpers.place(760, 692);
+      helpers.say(HARBOUR_LINES.telescopeNear);
+      return true;
+    default:
+      return false;
   }
-  if (name === 'win') {
-    flags.chestUnlocked = true;
-    flags.lampOiled = true;
-    flags.lampLit = true;
-    flags.prismFitted = true;
-    flags.shipSeen = true;
-    flags.won = true;
-    state.inventory = state.inventory.filter((item) => item.id !== 'oilCan' && item.id !== 'prism');
-    state.mira.x = 700;
-    state.mira.targetX = 700;
-    state.mira.facing = -1;
-    state.winShownAt = 0;
-    openFullDialogue(state, 'Mira', 'The prism slots home — and the lamp’s light sharpens into a single white road across the sea.');
-    return 'play';
-  }
-  if (name === 'cliff') {
-    flags.shipSeen = true;
-    state.scene = 'cliffPath';
-    state.mira.x = 830;
-    state.mira.targetX = 830;
-    state.mira.facing = -1;
-    openFullDialogue(state, 'Mira', 'There — between the waves. The storm ship, sails reefed, blind in the storm. She will never find the harbour while our lamp is dark.');
-    return 'play';
-  }
-  // The cover: the whole game in one frame — painted scene, Mira, three glowing hotspots
-  // with their names, a dialogue line from Old Tam, and two objects in the inventory strip.
-  flags.metTam = true;
-  state.mira.x = 560;
-  state.mira.targetX = 560;
-  state.mira.facing = 1;
-  state.hoveredHotspot = hotspotsForScene('lampRoom')[0];
-  state.mouse = { x: 227, y: 340, inside: true };
-  openFullDialogue(state, 'Old Tam', 'So. The new keeper. Listen well, girl — the lamp is dry, the chest holds the oil and the prism, and the ship out there is running out of sea. In that order. Go on.');
-  return 'play';
 }

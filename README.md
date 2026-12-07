@@ -8,43 +8,54 @@ An original point-and-click adventure built for the [make.fun bounty](https://ma
 
 ## The story
 
-Mira, a young lighthouse keeper, has one night to relight the great lamp of Gull Rock
-before the storm ship runs out of sea. The lamp is dry, the oil and the lens-prism are
-locked in Old Tam's sea-chest, and the retired keeper — who remembers everything you do —
-is the only one who knows the order of it: oil, then fire, then glass.
+One stormy night on Gull Rock. The mail boat *Wren* is running for home through a
+rising gale, the great lamp is dark, and the only keeper on the rock is Mira — the
+old keeper's granddaughter — with a retired keeper, Old Tam, who remembers
+everything she does and says so.
+
+The lamp keeps Tam's order, not Mira's: **oil, glass, fire, aim**. The oil cask
+floats in the flooded tide cellar; the lens cloth and cellar key sleep in Tam's
+sea-chest, whose four brass drums want the year the light first shone; the
+tinderbox and the lens crank wait in a drowned locker whose key lives under the
+doormat. And the storm is a clock: every errand spends a gust, and if the gusts
+run out before the beam goes out across the water, the Wren strikes the reef.
 
 ## How to play
 
-Serve `game/` with any static HTTP server and open `index.html` in a desktop browser
-(no build step, no network requests, all art and sound drawn and synthesised in code):
+Serve `game/` with any static HTTP server and open `index.html` in a desktop
+browser. No build step, no network requests: every picture is painted and every
+sound synthesised in code.
 
 ```sh
 cd game && python3 -m http.server 8080
 ```
 
-- **Click** a glowing hotspot and Mira walks to it and uses it at once.
-- **Tab** cycles the hotspots, **Enter** uses the focused one.
-- **I** moves focus into the inventory; arrow keys move, **Enter** picks an object up.
-- Click an inventory object, then click a hotspot, to use the object there.
-- **Esc** closes dialogue. **R** starts a new night after the win.
-
-The puzzle chain follows the story, not trial and error: unlock the sea-chest with the
-brass key, oil the lamp, strike the tinderbox, fit the lens-prism, and find the ship
-through the telescope. Old Tam's lines change with everything you have done.
+- **Click** a hotspot and Mira walks to it and uses it at once. Hovering names
+  what would answer back.
+- **Click an object** in the inventory strip, then click where it belongs.
+- **Talk to Old Tam** more than once: his answers change with what you have
+  shown him, asked him, and brought him. (He takes his tea strong.)
+- **Tab** cycles hotspots, **Enter** uses the focused one, **I** selects the
+  first carried object, **Esc** steps back, **M** mutes, **R** plays the night
+  again from the end screens.
 
 ## Layout
 
-- `game/index.html` — the page; `game/src/main.js` boots the loop.
-- `game/src/world.js` — the two scenes, their hotspots, and the fresh game state.
-- `game/src/puzzle.js` — the story's state machine: chest, lamp, prism, ship, win.
-- `game/src/dialogue.js` — the dialogue box and its fast typewriter.
-- `game/src/inventory.js` — the inventory strip: what Mira carries.
-- `game/src/input.js` — mouse and keyboard, walking, the talking cursor.
-- `game/src/render.js` — every painted pixel: both scenes, Mira, Old Tam, the lamp.
-- `game/src/audio.js` — synthesised WebAudio sounds (wind, chimes, foghorn).
-- `game/src/shots.js` — the screenshot scenes (`?shot=cover|puzzle|win|cliff`).
-- `main.ts` — hands the entry in: copies `game/` and `screenshots/` to `/output` and
-  writes `/output/dossier.json` with the vendored make.fun library.
+- `game/index.html` — the page. `game/src/main.js` boots and wires the night.
+- `game/src/state.js` — the whole game state: flags, inventory, Tam's memory,
+  the storm budget.
+- `game/src/story.js` — every spoken line, chosen by what has already happened.
+- `game/src/scenes.js` — the four rooms (harbour, cottage, tide cellar, lamp
+  room), their floors and hotspots.
+- `game/src/puzzles.js` — what every hotspot does: the story's state machine.
+- `game/src/render.js` — every painted pixel: scenes, keepers, weather, beam.
+- `game/src/walk.js` — Mira's legs. `game/src/input.js` — mouse and keyboard.
+- `game/src/dialogue.js` — the dialogue box, its typewriter, Tam's choices.
+- `game/src/inventory.js` — the inventory strip and its painted icons.
+- `game/src/audio.js` — WebAudio synthesis: wind, rain, bell, horn, music box.
+- `game/src/shots.js` — the screenshot poses (`?shot=cover|cellar|lamp|cliff`).
+- `main.ts` — hands the entry in: copies `game/` and `screenshots/` to the
+  output and writes `dossier.json` with the vendored library.
 - `vendor/makefun-game.ts` — the kit's library, unchanged.
 
 ## License
